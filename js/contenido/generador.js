@@ -1,7 +1,7 @@
 // js/generador.js — Generador de contenido con IA (Bendito Lab / Dilo
 // Bonito): pestañas, generador, feed de posts y galería de inspiración.
 // Extraído de bendito-lab-canva (js/bendito-app-1.js). Vanilla JS, usa
-// BL_API.bendito* (js/bl-api.js) para hablar con /api/bendito.
+// BL_API.bendito* (js/contenido/api.js) para hablar con /api/bendito.
 //
 // Nota: la función "también subir esta imagen a la página web" del
 // original se quitó aquí a propósito — dependía de IMG_GROUPS y
@@ -26,6 +26,7 @@
     folderFilter: '',
     editandoCarpetas: false,
     editingPostId: null, // si se está reeditando la imagen de un post ya guardado (en vez de crear uno nuevo)
+    campana: null, // campaña de leads para la que se crea el post (/contenido?campana=<id>), o null
   };
 
   function el(id) { return document.getElementById(id); }
@@ -1200,6 +1201,7 @@
         prompt: prompt,
         cuenta: el('rs-gen-cuenta').value,
         formato: el('rs-gen-formato').value,
+        campana: state.campana,
       });
       state.genResult = result;
       renderGenResult(result);
@@ -1237,7 +1239,8 @@
       setGenStatus('Sube primero una imagen de inspiración.');
       return;
     }
-    if (!state.genResult) renderGenResult(null);
+    // Si el post es de una campaña, se parte de su copy de Instagram
+    if (!state.genResult) renderGenResult(state.campana && state.campana.instagram ? { caption_ig: state.campana.instagram } : null);
     setGenStatus('✓ Escribe los copys a mano abajo (o pégalos) y guarda cuando quieras.');
   }
 
@@ -1317,10 +1320,11 @@
           fecha_programada: el('rs-gen-fecha').value || null,
           prompt_edicion_externa: el('rs-gen-prompt-ext-texto').textContent || null,
           logo_url: logoUrl,
+          campana_id: state.campana ? state.campana.id : null,
         };
         var resCrear = await BL_API.benditoPost({ accion: 'crearPost', post: post, inspiration_id: state.inspirationId });
         postGuardadoId = resCrear.data.id;
-        setGenStatus('✓ Guardado en el archivo.');
+        setGenStatus(state.campana ? '✓ Guardado en el archivo y ligado a la campaña «' + state.campana.nombre + '».' : '✓ Guardado en el archivo.');
       }
       resetGenForm();
       loadFeeds();
@@ -1623,7 +1627,10 @@
         el('pinterest-estado').textContent = 'No conectado.';
         el('pinterest-conectar-bloque').style.display = 'block';
         el('pinterest-conectado-bloque').style.display = 'none';
-        el('pinterest-conectar-btn').href = '/api/auth/pinterest/iniciar?token=' + encodeURIComponent(BL_API.getToken());
+        el('pinterest-conectar-btn').onclick = async function (e) {
+          e.preventDefault();
+          try { await BL_API.conectarPinterest(); } catch (err) { el('pinterest-estado').textContent = 'No se ha podido conectar: ' + err.message; }
+        };
         return;
       }
       el('pinterest-conectar-bloque').style.display = 'none';
@@ -1707,10 +1714,9 @@
   }
 
   // ── WIRING ─────────────────────────────────────────────
-  // ensureLoaded() NO se llama aquí: en DOMContentLoaded todavía no hay
-  // sesión (la pantalla de login está encima). admin.html llama a
-  // window.Generador.start() solo después de un login válido (o si ya
-  // había un token guardado), para no disparar /api/bendito sin auth.
+  // ensureLoaded() NO se llama aquí: contenido.html llama a
+  // window.Generador.start() cuando ha comprobado que hay sesión de Supabase,
+  // para no disparar /api/bendito sin auth.
   document.addEventListener('DOMContentLoaded', function () {
     actualizarDotsWizard(1);
     document.querySelectorAll('.rs-tab').forEach(function (b) {
@@ -1758,10 +1764,37 @@
       renderAllFeeds();
     });
 
-    // Si el login ya se resolvió antes de que este script cargara (sesión
-    // con token guardado — ver admin.html), arrancar directamente.
-    if (BL_API.getToken()) ensureLoaded();
   });
 
-  window.Generador = { start: ensureLoaded };
+  // ── POST PARA UNA CAMPAÑA DE LEADS ─────────────────────
+  // /contenido?campana=<id>: el copy lleva el concepto de la campaña y el post queda ligado a ella (posts.campana_id)
+  function usarCampana(id, c) {
+    state.campana = {
+      id: id, nombre: c.nombre || '', marca: c.marca || 'bendito', inicio: c.inicio || '', fin: c.fin || '',
+      descripcion: c.descripcion || '', productos: Array.isArray(c.productos) ? c.productos : [], instagram: c.instagram || '',
+    };
+    el('rs-gen-cuenta').value = c.marca === 'dilo' ? 'dilobonito' : 'bendito_lab';
+    if (window.actualizarFavicon) window.actualizarFavicon(el('rs-gen-cuenta').value);
+    pintarBannerCampana();
+    switchTab('ai');
+  }
+
+  function pintarBannerCampana() {
+    var b = el('rs-gen-campana');
+    var c = state.campana;
+    if (!c) { b.style.display = 'none'; b.innerHTML = ''; return; }
+    b.style.display = 'block';
+    b.innerHTML = '<strong>Post para la campaña «' + esc(c.nombre) + '»</strong>' + (c.inicio ? ' · del ' + esc(c.inicio) + ' al ' + esc(c.fin) : '') +
+      '<div class="field-hint" style="margin:6px 0 10px;">Sube la imagen y genera: la IA usará el concepto de la campaña' + (c.instagram ? ' y su copy de Instagram' : '') +
+      '. Si continúas sin IA, el copy de Instagram de la campaña sale ya escrito. Al guardar, el post queda ligado a la campaña.</div>' +
+      '<a class="img-btn" style="text-decoration:none;" href="https://leads-bendito.vercel.app/#campanas/' + encodeURIComponent(c.id) + '">← Volver a la campaña</a> ' +
+      '<button type="button" class="img-btn" id="rs-gen-campana-quitar">Quitar campaña</button>';
+    el('rs-gen-campana-quitar').onclick = function () {
+      state.campana = null;
+      pintarBannerCampana();
+      try { history.replaceState(null, '', '/'); } catch (e) { /* sin historial */ }
+    };
+  }
+
+  window.Generador = { start: ensureLoaded, usarCampana: usarCampana };
 })();

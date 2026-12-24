@@ -43,7 +43,7 @@ module.exports = async function handler(req, res) {
     });
 
     res.setHeader('Set-Cookie', 'pinterest_state=; Max-Age=0; Path=/');
-    return res.redirect(302, '/#pinterest=conectado');
+    return res.redirect(302, '/contenido.html#pinterest=conectado');
   } catch (e) {
     return res.status(500).send('Error conectando con Pinterest: ' + e.message);
   }

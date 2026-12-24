@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F2EFE6">
 <title>Generador de contenido · Bendito Lab</title>
 <link rel="icon" id="favicon" type="image/svg+xml" href="">
 <script>
@@ -69,17 +71,36 @@ body { margin: 0; background: var(--paper); font-family: 'Archivo', Arial, Helve
 .shape-triangle-lg{width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:20px solid var(--yellow);}
 
 /* LOGIN */
-#login{position:fixed;inset:0;background:var(--ink);display:flex;align-items:center;justify-content:center;z-index:9999;}
-.login-box{background:#fff;padding:48px 40px;width:360px;max-width:calc(100vw - 32px);text-align:center;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--yellow);}
-.login-title{font-family:'Archivo Black',Arial,sans-serif;font-size:24px;color:var(--ink);margin-bottom:4px;text-transform:uppercase;}
-.login-sub{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:var(--ink);opacity:.6;margin-bottom:32px;}
-.login-input{width:100%;padding:14px;border:2px solid var(--ink);font-size:16px;text-align:center;letter-spacing:4px;margin-bottom:10px;outline:none;background:var(--paper);}
-.login-input:focus{border-color:var(--blue);}
-.login-btn{width:100%;background:var(--blue);color:#fff;border:3px solid var(--ink);font-family:'Archivo Black',Arial,sans-serif;font-size:15px;padding:15px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .05s,box-shadow .05s;}
-.login-btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink);}
-.login-err{color:var(--red);font-size:12px;font-weight:700;margin-top:10px;display:none;}
 
 /* SHELL */
+/* Menú lateral, igual que el de index.html */
+.lb-side{background:var(--paper);color:var(--ink);border-bottom:4px solid var(--ink);padding:1rem 1.25rem .6rem;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.lb-logo img{height:3.2rem;width:auto;display:block;filter:invert(1)}
+.lb-shapes{display:inline-flex;gap:8px;align-items:center}
+.lb-shapes i{display:block;width:14px;height:14px}
+.lb-shapes .sq{background:var(--red)}.lb-shapes .ci{background:var(--blue);border-radius:50%}
+.lb-shapes .tr{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:14px solid var(--yellow)}
+.lb-side small{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#4A4540}
+.lb-nav{display:flex;flex-wrap:wrap;gap:.3rem;width:100%}
+.lb-nav a{color:var(--ink);text-decoration:none;font-size:.82rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:.6rem 1rem;opacity:.75}
+.lb-nav a:hover{opacity:1}
+.lb-nav .navgrupo{display:contents}
+.lb-nav .navgrupo-titulo{flex-basis:100%;font-size:.65rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#4A4540;padding:.5rem 1rem 0}
+.lb-nav a[aria-current]{background:var(--yellow);opacity:1;box-shadow:inset 4px 0 0 var(--ink)}
+.lb-salir{font-family:'Archivo Black',Arial,sans-serif;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:.35rem .8rem;cursor:pointer}
+.lb-salir:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+@media (min-width:900px){
+  body{display:flex;align-items:flex-start}
+  .lb-side{position:sticky;top:0;width:15rem;flex:0 0 15rem;height:100vh;height:100dvh;overflow-y:auto;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:0;border-bottom:0;border-right:4px solid var(--ink);padding:1.2rem 0 1rem 1rem}
+  .lb-logo img{height:auto;width:12.5rem}
+  .lb-shapes{margin:.7rem 0 .1rem}
+  .lb-side small{margin-top:.2rem;padding-right:1rem}
+  .lb-nav{flex-direction:column;flex-wrap:nowrap;gap:.2rem;margin:1.6rem 0 1rem}
+  .lb-nav a{display:block}
+  .lb-nav .navgrupo-titulo{flex-basis:auto;margin-top:.6rem}
+  .lb-salir{margin-top:auto}
+  #app{flex:1;min-width:0}
+}
 #app{display:none;max-width:1600px;margin:0 auto;padding:32px 20px 60px;}
 .panel-title{font-family:'Archivo Black',Arial,sans-serif;font-size:22px;margin-bottom:6px;text-transform:uppercase;}
 .panel-desc{font-size:13px;font-weight:600;color:var(--ink);opacity:.65;margin-bottom:24px;line-height:1.5;}
@@ -194,22 +215,16 @@ input[type="file"]{display:none;}
 </head>
 <body>
 
-<div id="login">
-  <div class="login-box">
-    <img src="https://www.benditolab.com/logo-bendito.png" alt="Bendito Lab" style="height:36px;margin-bottom:16px;" onerror="this.style.display='none';">
-    <div class="login-title">Bendito Lab</div>
-    <div class="login-sub">Generador de contenido</div>
-    <input type="password" id="pwd" class="login-input" placeholder="••••••" maxlength="40">
-    <button class="login-btn" onclick="checkLogin()">ENTRAR →</button>
-    <div class="login-err" id="login-err"></div>
-  </div>
-</div>
-
+<!-- Menú propio de Contenido: js/contenido/menu.js (Fase 3) -->
+<header class="lb-side">
+  <a href="https://leads-bendito.vercel.app/#leads" class="lb-logo"><span style="font-family:'Archivo Black',Arial,sans-serif;font-size:1.4rem;color:var(--ink)">Bendito Lab</span></a>
+  <span class="lb-shapes" aria-hidden="true"><i class="sq"></i><i class="tr"></i><i class="ci"></i></span>
+  <small>Contenido · Bendito Lab</small>
+  <nav class="lb-nav" data-menu="contenido" data-activo="contenido"></nav>
+  <button type="button" id="salir" class="lb-salir">Salir</button>
+</header>
+<section id="login" style="display:none;max-width:420px;margin:8vh auto;padding:20px"><div class="card"><div class="card-title">Entrar</div><form id="login-form"><div class="field"><label for="login-email">Email</label><input id="login-email" type="email" autocomplete="username" required></div><div class="field"><label for="login-password">Contraseña</label><input id="login-password" type="password" autocomplete="current-password" required></div><button class="save-btn" style="width:100%" type="submit">Entrar</button><div class="rs-gen-status" id="login-status" role="status"></div></form></div></section>
 <div id="app">
-  <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
-    <img src="https://www.benditolab.com/logo-bendito.png" alt="Bendito Lab" style="height:28px;" onerror="this.style.display='none';">
-    <span class="shape-square-lg"></span><span class="shape-triangle-lg"></span><span class="shape-circle-lg"></span>
-  </div>
   <div class="panel-title">Generador de contenido</div>
   <div class="panel-desc">Genera copy para Instagram, LinkedIn, WhatsApp y Stories a partir de una imagen de inspiración, con IA. Bendito Lab (B2B) y Dilo Bonito (B2C). App interna — no visible en la web pública.</div>
 
@@ -424,6 +439,7 @@ input[type="file"]{display:none;}
     <div class="card" style="max-width:480px;">
       <div class="card-title">🤖 Generador con IA</div>
 
+      <div id="rs-gen-campana" style="display:none;background:var(--yellow);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:12px 14px;margin-bottom:16px;font-size:13px;"></div>
       <div class="rs-wizard-dots" id="rs-wizard-dots">
         <div class="rs-wd-item" data-wd="1"><span class="rs-wd-dot">1</span><span>Imagen</span></div>
         <div class="rs-wd-item" data-wd="2"><span class="rs-wd-dot">2</span><span>Copy</span></div>
@@ -573,44 +589,10 @@ input[type="file"]{display:none;}
   </div>
 </div>
 
-<script src="/js/bl-api.js"></script>
-<script>
-async function checkLogin(){
-  var pwd=document.getElementById('pwd').value;
-  var btn=document.querySelector('.login-btn');
-  var err=document.getElementById('login-err');
-  err.style.display='none';
-  if(btn){btn.disabled=true;btn.textContent='Entrando…';}
-  try{
-    var ok=await BL_API.login(pwd);
-    if(ok){
-      document.getElementById('login').style.display='none';
-      document.getElementById('app').style.display='block';
-      window.Generador && window.Generador.start();
-    }else{
-      err.textContent='Contraseña incorrecta';
-      err.style.display='block';
-      document.getElementById('pwd').value='';
-    }
-  }catch(e){
-    err.textContent='Error de conexión: '+e.message;
-    err.style.display='block';
-  }finally{
-    if(btn){btn.disabled=false;btn.textContent='ENTRAR →';}
-  }
-}
-document.getElementById('pwd').addEventListener('keydown', function(e){
-  if (e.key === 'Enter') checkLogin();
-});
-// Si ya hay una sesión válida (token guardado), saltar la pantalla de login.
-// window.Generador.start() se llama desde generador.js una vez cargado (ver
-// su wiring de DOMContentLoaded), no aquí, porque este script se ejecuta
-// antes de que generador.js exista.
-if (BL_API.getToken()) {
-  document.getElementById('login').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
-}
-</script>
-<script src="/js/generador.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.js"></script>
+<script src="/js/contenido/menu.js"></script>
+<script src="/js/contenido/api.js"></script>
+<script src="/js/contenido/generador.js"></script>
+<script src="/js/contenido/pagina.js"></script>
 </body>
 </html>
