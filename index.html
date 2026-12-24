@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F2EFE6">
+<title>Generador de contenido · Bendito Lab</title>
+<link rel="icon" id="favicon" type="image/svg+xml" href="">
+<script>
+// Favicon del ojo con rayos: azul (Bendito Lab) por defecto, amarillo
+// cuando se elige Dilo Bonito en el Generador IA. Recreado a mano (no hay
+// SVG del diseño original en el repo, solo se pasó como imagen).
+function actualizarFavicon(cuenta) {
+  var color = cuenta === 'dilobonito' ? '#F0B429' : '#1D4FA0';
+  var rayos = '';
+  for (var i = 0; i < 16; i++) {
+    var ang = (Math.PI * 2 * i) / 16;
+    var largo = i % 2 === 0 ? 13 : 8;
+    var rIn = 15, rOut = rIn + largo;
+    var x1 = (32 + Math.cos(ang) * rIn).toFixed(1), y1 = (32 + Math.sin(ang) * rIn).toFixed(1);
+    var x2 = (32 + Math.cos(ang) * rOut).toFixed(1), y2 = (32 + Math.sin(ang) * rOut).toFixed(1);
+    rayos += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + color + '" stroke-width="3" stroke-linecap="round"/>';
+  }
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+    '<rect width="64" height="64" fill="#F2EFE6"/>' + rayos +
+    '<path d="M14 32C20 24 26 20 32 20S44 24 50 32C44 40 38 44 32 44S20 40 14 32Z" fill="#fff" stroke="' + color + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<circle cx="32" cy="32" r="8" fill="' + color + '"/>' +
+    '<circle cx="34.5" cy="29" r="2.2" fill="#fff"/>' +
+    '<circle cx="30.5" cy="32.5" r="1" fill="#fff"/>' +
+    '</svg>';
+  document.getElementById('favicon').href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+actualizarFavicon('bendito_lab');
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Estilo Bauhaus: paleta Kandinsky (rojo=cuadrado, amarillo=triángulo,
+   azul=círculo), tipografía Archivo Black / Archivo, bordes negros
+   gruesos, sombras planas sólidas (no difuminadas), sin border-radius
+   salvo en los pocos elementos circulares (badges, botones ✕). */
+:root {
+  --ink: #14110F;
+  --paper: #F2EFE6;
+  --red: #D8302A;
+  --blue: #1D4FA0;
+  --yellow: #F0B429;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); font-family: 'Archivo', Arial, Helvetica, sans-serif; color: var(--ink); }
+.font-display { font-family: 'Archivo Black', Arial, sans-serif; }
+
+/* Sombra plana tipo cartel, y efecto de "botón que se hunde" al pulsar */
+.shadow-hard { box-shadow: 6px 6px 0 var(--ink); }
+.shadow-hard-blue { box-shadow: 6px 6px 0 var(--blue); }
+.shadow-hard-red { box-shadow: 6px 6px 0 var(--red); }
+.shadow-hard-yellow { box-shadow: 6px 6px 0 var(--yellow); }
+.shadow-hard-sm { box-shadow: 3px 3px 0 var(--ink); }
+.press-active { transition: transform .05s, box-shadow .05s; }
+.press-active:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink) !important; }
+
+/* Trío de formas Kandinsky: círculo=azul, cuadrado=rojo, triángulo=amarillo */
+.shape-square{width:14px;height:14px;background:var(--red);flex-shrink:0;}
+.shape-circle{width:14px;height:14px;border-radius:50%;background:var(--blue);flex-shrink:0;}
+.shape-triangle{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:14px solid var(--yellow);flex-shrink:0;}
+.shape-diamond{width:14px;height:14px;background:var(--ink);transform:rotate(45deg);flex-shrink:0;}
+.shape-ring{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);flex-shrink:0;}
+.shape-square-lg{width:20px;height:20px;background:var(--red);}
+.shape-circle-lg{width:20px;height:20px;border-radius:50%;background:var(--blue);}
+.shape-triangle-lg{width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:20px solid var(--yellow);}
+
+/* LOGIN */
+
+/* SHELL */
+/* Menú lateral, igual que el de index.html */
+.lb-side{background:var(--paper);color:var(--ink);border-bottom:4px solid var(--ink);padding:1rem 1.25rem .6rem;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.lb-logo img{height:3.2rem;width:auto;display:block;filter:invert(1)}
+.lb-shapes{display:inline-flex;gap:8px;align-items:center}
+.lb-shapes i{display:block;width:14px;height:14px}
+.lb-shapes .sq{background:var(--red)}.lb-shapes .ci{background:var(--blue);border-radius:50%}
+.lb-shapes .tr{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:14px solid var(--yellow)}
+.lb-side small{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#4A4540}
+.lb-nav{display:flex;flex-wrap:wrap;gap:.3rem;width:100%}
+.lb-nav a{color:var(--ink);text-decoration:none;font-size:.82rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:.6rem 1rem;opacity:.75}
+.lb-nav a:hover{opacity:1}
+.lb-nav .navgrupo{display:contents}
+.lb-nav .navgrupo-titulo{flex-basis:100%;font-size:.65rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#4A4540;padding:.5rem 1rem 0}
+.lb-nav a[aria-current]{background:var(--yellow);opacity:1;box-shadow:inset 4px 0 0 var(--ink)}
+.lb-salir{font-family:'Archivo Black',Arial,sans-serif;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:.35rem .8rem;cursor:pointer}
+.lb-salir:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+@media (min-width:900px){
+  body{display:flex;align-items:flex-start}
+  .lb-side{position:sticky;top:0;width:15rem;flex:0 0 15rem;height:100vh;height:100dvh;overflow-y:auto;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:0;border-bottom:0;border-right:4px solid var(--ink);padding:1.2rem 0 1rem 1rem}
+  .lb-logo img{height:auto;width:12.5rem}
+  .lb-shapes{margin:.7rem 0 .1rem}
+  .lb-side small{margin-top:.2rem;padding-right:1rem}
+  .lb-nav{flex-direction:column;flex-wrap:nowrap;gap:.2rem;margin:1.6rem 0 1rem}
+  .lb-nav a{display:block}
+  .lb-nav .navgrupo-titulo{flex-basis:auto;margin-top:.6rem}
+  .lb-salir{margin-top:auto}
+  #app{flex:1;min-width:0}
+}
+#app{display:none;max-width:1600px;margin:0 auto;padding:32px 20px 60px;}
+.panel-title{font-family:'Archivo Black',Arial,sans-serif;font-size:22px;margin-bottom:6px;text-transform:uppercase;}
+.panel-desc{font-size:13px;font-weight:600;color:var(--ink);opacity:.65;margin-bottom:24px;line-height:1.5;}
+
+.card{background:#fff;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:22px;margin-bottom:24px;}
+.card-title{font-family:'Archivo Black',Arial,sans-serif;font-size:14px;color:var(--ink);text-transform:uppercase;margin:0 0 16px;padding-bottom:10px;border-bottom:2px dashed var(--ink);display:flex;align-items:center;gap:10px;}
+
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+.field:last-child{margin-bottom:0;}
+.field label{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--ink);}
+.field input,.field textarea,.field select{padding:10px 12px;border:2px solid var(--ink);background:var(--paper);font-family:'Archivo',Arial,sans-serif;font-weight:600;font-size:13px;color:var(--ink);outline:none;transition:box-shadow .15s;width:100%;}
+.field input:focus,.field textarea:focus,.field select:focus{box-shadow:0 0 0 2px var(--blue) inset;}
+.field textarea{min-height:70px;resize:vertical;line-height:1.6;}
+.field-hint{font-size:11px;font-weight:600;color:var(--ink);opacity:.55;margin-top:3px;}
+
+.save-btn{background:var(--yellow);color:var(--ink);border:3px solid var(--ink);font-family:'Archivo Black',Arial,sans-serif;font-size:13px;padding:11px 20px;cursor:pointer;box-shadow:5px 5px 0 var(--ink);transition:transform .05s,box-shadow .05s;text-transform:uppercase;letter-spacing:.5px;}
+.save-btn:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--ink);}
+.save-btn:disabled{opacity:.4;cursor:default;}
+#rs-gen-btn{background:var(--blue);color:#fff;}
+.img-btn{display:inline-block;background:#fff;color:var(--ink);border:2px solid var(--ink);font-family:'Archivo Black',Arial,sans-serif;font-size:10px;letter-spacing:1px;padding:7px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .05s,box-shadow .05s;}
+.img-btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink);}
+input[type="file"]{display:none;}
+
+.rs-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+.rs-tab{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:9px 14px;border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .05s,box-shadow .05s;}
+.rs-tab:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink);}
+.rs-tab.active{background:var(--ink);color:#fff;}
+.rs-tab.active .shape-diamond{background:#fff;}
+.rs-tab.active .shape-ring{border-color:#fff;}
+.rs-panel{display:none;}
+.rs-panel.active{display:block;}
+.rs-feed{display:grid;grid-template-columns:1fr;gap:22px;max-width:440px;}
+@media(min-width:760px){
+  .rs-feed{max-width:none;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-items:start;}
+  .rs-gallery{max-width:none;}
+  .rs-gallery-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));}
+  .card,.rs-folder-bar{margin-left:auto;margin-right:auto;}
+  .rs-tabs{justify-content:center;}
+}
+.rs-post-variantes-toggle{width:100%;text-align:left;background:none;border:none;border-top:2px dashed var(--ink);padding:8px 12px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--ink);cursor:pointer;}
+.rs-post-variantes-strip{display:none;padding:8px 12px 12px;gap:6px;flex-wrap:wrap;border-top:2px dashed var(--ink);}
+.rs-post-variantes-strip.open{display:flex;}
+.rs-post-variantes-strip img{width:44px;height:44px;object-fit:cover;border:2px solid var(--ink);cursor:pointer;}
+.rs-post-variantes-strip img.actual{outline:3px solid var(--blue);}
+.rs-feed-empty{font-size:13px;font-weight:700;color:var(--ink);opacity:.5;}
+.rs-post-card{background:#fff;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);overflow:hidden;position:relative;}
+.rs-post-del{position:absolute;top:8px;right:8px;z-index:2;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;border:2px solid var(--ink);font-size:13px;cursor:pointer;}
+.rs-post-head{display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:900;font-size:13px;border-bottom:3px solid var(--ink);}
+.rs-post-img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;border-bottom:3px solid var(--ink);}
+.rs-post-body{padding:12px;}
+.rs-post-body p{font-size:13px;font-weight:600;white-space:pre-line;margin:0 0 6px;}
+.rs-post-tags{font-size:13px;font-weight:700;color:var(--red);}
+.rs-post-copy-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-top:3px solid var(--ink);}
+.rs-post-meta{display:flex;align-items:center;gap:6px;padding:0 12px 10px;flex-wrap:wrap;}
+.rs-folder-badge{font-size:10px;font-weight:800;padding:3px 9px;background:var(--paper);border:2px solid var(--ink);color:var(--ink);}
+.rs-publish-toggle{font-size:11px;font-weight:800;padding:5px 12px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;}
+.rs-publish-toggle.on{background:var(--blue);color:#fff;}
+.rs-folder-bar{display:flex;align-items:center;gap:8px;margin-bottom:16px;max-width:440px;}
+.rs-folder-bar label{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--ink);}
+.rs-folder-bar select{flex:1;padding:8px 10px;border:2px solid var(--ink);background:var(--paper);font-size:13px;font-weight:600;color:var(--ink);}
+.rs-wa-head{background:var(--ink);color:#fff;padding:10px 12px;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px;}
+.rs-wa-wrap{padding:14px;background:repeating-linear-gradient(135deg,#E8E4D8,#E8E4D8 10px,var(--paper) 10px,var(--paper) 20px);}
+.rs-wa-bubble{background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:8px;}
+.rs-wa-bubble img{width:100%;margin-bottom:8px;display:block;border:2px solid var(--ink);}
+.rs-wa-bubble p{font-size:13px;font-weight:600;white-space:pre-line;margin:0;}
+.rs-gallery{max-width:440px;}
+.rs-gallery-hint{font-size:11px;font-weight:800;text-transform:uppercase;color:var(--ink);opacity:.6;margin-bottom:10px;}
+.rs-gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.rs-gallery-item{position:relative;aspect-ratio:1/1;overflow:hidden;background:#eee;border:2px solid var(--ink);}
+.rs-gallery-item img{width:100%;height:100%;object-fit:cover;display:block;}
+.rs-gallery-used{position:absolute;top:4px;right:4px;width:20px;height:20px;background:var(--blue);color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);}
+.rs-gallery-actions{position:absolute;top:4px;left:4px;display:flex;gap:4px;}
+.rs-gallery-actions button{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;border:2px solid var(--ink);font-size:11px;cursor:pointer;padding:0;line-height:1;}
+.rs-gallery-actions button:hover{background:var(--blue);}
+.rs-wizard-dots{display:flex;justify-content:space-between;gap:4px;margin-bottom:22px;}
+.rs-wd-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--ink);opacity:.4;text-align:center;}
+.rs-wd-item .rs-wd-dot{width:24px;height:24px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;font-family:'Archivo Black',Arial,sans-serif;font-size:11px;color:var(--ink);}
+.rs-wd-item.active{opacity:1;}
+.rs-wd-item.active .rs-wd-dot{background:var(--blue);border-color:var(--blue);color:#fff;}
+.rs-wd-item.done{opacity:.75;}
+.rs-wd-item.done .rs-wd-dot{background:var(--ink);border-color:var(--ink);color:#fff;}
+.rs-wizard-nav{display:flex;gap:8px;margin-top:16px;}
+.rs-wizard-nav button{flex:1;margin:0;}
+.carpetas-botones{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;}
+.carpeta-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;font-size:14px;font-weight:800;letter-spacing:.3px;text-align:center;padding:16px;border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .05s,box-shadow .05s;}
+.carpeta-btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink);}
+.carpeta-btn .carpeta-del{display:none;position:absolute;top:-11px;right:-11px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;border:2px solid var(--ink);font-size:14px;font-weight:900;align-items:center;justify-content:center;cursor:pointer;}
+.carpetas-botones.editando .carpeta-btn .carpeta-del{display:flex;}
+.carpetas-botones.editando .carpeta-btn{background:var(--paper);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-dow{font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:var(--ink);opacity:.6;text-align:center;padding-bottom:6px;}
+.cal-day{min-height:64px;border:2px solid var(--paper);padding:4px;background:var(--paper);}
+.cal-day.empty{border:none;background:none;}
+.cal-day.today{border-color:var(--blue);}
+.cal-day-num{font-size:10px;font-weight:800;color:var(--ink);opacity:.6;margin-bottom:3px;}
+.cal-day-imgs{display:flex;flex-wrap:wrap;gap:2px;}
+.cal-day-imgs img{width:20px;height:20px;object-fit:cover;cursor:pointer;border:2px solid var(--ink);}
+.cal-day-imgs img.vencido{border-color:var(--red);}
+.cal-modal-close{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;border:2px solid var(--ink);font-size:14px;cursor:pointer;z-index:2;}
+.cal-modal-img{width:100%;max-height:260px;object-fit:cover;display:block;border-bottom:3px solid var(--ink);}
+.cal-modal-body{padding:16px;}
+.rs-gen-preview{width:100%;max-height:220px;object-fit:cover;border:2px solid var(--ink);margin-bottom:12px;display:none;}
+.rs-gen-status{font-size:12px;font-weight:700;color:var(--ink);opacity:.7;text-align:center;margin-top:8px;min-height:16px;}
+.rs-result-block{background:var(--paper);border:2px solid var(--ink);padding:12px;margin-bottom:10px;position:relative;}
+.rs-result-block .rs-rb-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.rs-result-block .rs-rb-label{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:var(--red);}
+.rs-result-block p{font-size:13px;font-weight:600;white-space:pre-line;margin:0;}
+.rs-copy-btn{font-family:'Archivo',Arial,sans-serif;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;padding:6px 12px;border:2px solid var(--ink);background:var(--yellow);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .05s,box-shadow .05s,background-color .15s,color .15s;}
+.rs-copy-btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink);}
+.rs-copy-btn.copied{background:var(--blue);color:#fff;}
+</style>
+</head>
+<body>
+
+<!-- Menú propio de Contenido: js/contenido/menu.js (Fase 3) -->
+<header class="lb-side">
+  <a href="https://leads-bendito.vercel.app/#leads" class="lb-logo"><span style="font-family:'Archivo Black',Arial,sans-serif;font-size:1.4rem;color:var(--ink)">Bendito Lab</span></a>
+  <span class="lb-shapes" aria-hidden="true"><i class="sq"></i><i class="tr"></i><i class="ci"></i></span>
+  <small>Contenido · Bendito Lab</small>
+  <nav class="lb-nav" data-menu="contenido" data-activo="contenido"></nav>
+  <button type="button" id="salir" class="lb-salir">Salir</button>
+</header>
+<section id="login" style="display:none;max-width:420px;margin:8vh auto;padding:20px"><div class="card"><div class="card-title">Entrar</div><form id="login-form"><div class="field"><label for="login-email">Email</label><input id="login-email" type="email" autocomplete="username" required></div><div class="field"><label for="login-password">Contraseña</label><input id="login-password" type="password" autocomplete="current-password" required></div><button class="save-btn" style="width:100%" type="submit">Entrar</button><div class="rs-gen-status" id="login-status" role="status"></div></form></div></section>
+<div id="app">
+  <div class="panel-title">Generador de contenido</div>
+  <div class="panel-desc">Genera copy para Instagram, LinkedIn, WhatsApp y Stories a partir de una imagen de inspiración, con IA. Bendito Lab (B2B) y Dilo Bonito (B2C). App interna — no visible en la web pública.</div>
+
+  <div class="rs-tabs">
+    <button class="rs-tab active" data-rs-tab="ig"><span class="shape-circle"></span> Instagram</button>
+    <button class="rs-tab" data-rs-tab="li"><span class="shape-square"></span> LinkedIn</button>
+    <button class="rs-tab" data-rs-tab="wa"><span class="shape-triangle"></span> WhatsApp</button>
+    <button class="rs-tab" data-rs-tab="ai"><span class="shape-diamond"></span> Generador IA</button>
+    <button class="rs-tab" data-rs-tab="insp"><span class="shape-ring"></span> Inspiración</button>
+    <button class="rs-tab" data-rs-tab="cal">📅 Calendario</button>
+    <button class="rs-tab" data-rs-tab="logos">🖼️ Logos</button>
+    <button class="rs-tab" data-rs-tab="carpetas">📁 Carpetas</button>
+    <button class="rs-tab" data-rs-tab="ayuda">❓ Cómo funciona</button>
+    <button class="rs-tab" data-rs-tab="ajustes">⚙️ Ajustes</button>
+  </div>
+
+  <div class="rs-folder-bar" id="rs-folder-bar" style="display:none;">
+    <label for="rs-folder-filter">Carpeta</label>
+    <select id="rs-folder-filter"><option value="">Todas las carpetas</option></select>
+  </div>
+
+  <div class="rs-panel active" data-rs-panel="ig"><div class="rs-feed" id="rs-feed-ig"></div></div>
+  <div class="rs-panel" data-rs-panel="li"><div class="rs-feed" id="rs-feed-li"></div></div>
+  <div class="rs-panel" data-rs-panel="wa"><div class="rs-feed" id="rs-feed-wa"></div></div>
+  <div class="rs-panel" data-rs-panel="insp">
+    <label class="img-btn" for="insp-bulk-file" style="display:inline-block;margin-bottom:6px;">📤 Subir varias imágenes</label>
+    <input type="file" accept="image/*" id="insp-bulk-file" multiple>
+    <div class="rs-gen-status" id="insp-bulk-status" style="text-align:left;"></div>
+
+    <div style="display:flex;gap:8px;margin-top:12px;max-width:520px;">
+      <input type="text" id="insp-url" placeholder="Pega aquí el enlace directo a una imagen de Pinterest…" style="flex:1;padding:9px 12px;border:2px solid var(--ink);background:var(--paper);font-family:'Archivo',Arial,sans-serif;font-weight:600;font-size:13px;color:var(--ink);">
+      <button class="img-btn" id="insp-url-btn" style="margin:0;">Añadir</button>
+    </div>
+    <div class="field-hint" style="max-width:520px;margin-top:4px;">En Pinterest: pulsa la imagen a tamaño completo → botón derecho → "Copiar dirección de la imagen" (no el enlace del pin).</div>
+    <div class="rs-gen-status" id="insp-url-status" style="text-align:left;"></div>
+
+    <div class="rs-gallery" id="rs-gallery" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="rs-panel" data-rs-panel="cal">
+    <div class="card" style="max-width:560px;">
+      <div class="card-title">Pendientes</div>
+      <div id="cal-pendientes"></div>
+    </div>
+    <div class="card" style="max-width:720px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div class="card-title" style="margin:0;padding:0;border:none;">Agenda</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button id="cal-mes-prev" class="img-btn">←</button>
+          <span id="cal-mes-label" style="font-size:12px;font-weight:900;min-width:130px;text-align:center;text-transform:uppercase;letter-spacing:.5px;"></span>
+          <button id="cal-mes-next" class="img-btn">→</button>
+        </div>
+      </div>
+      <div id="cal-agenda"></div>
+    </div>
+  </div>
+
+  <div id="cal-modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(20,17,15,.75);z-index:500;align-items:center;justify-content:center;padding:20px;">
+    <div id="cal-modal-content" style="background:#fff;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--yellow);max-width:420px;width:100%;max-height:85vh;overflow-y:auto;position:relative;"></div>
+  </div>
+
+  <div class="rs-panel" data-rs-panel="logos">
+    <div class="card" style="max-width:480px;">
+      <div class="card-title">🖼️ Librería de logos</div>
+      <div class="field-hint" style="margin-bottom:10px;">Puedes elegir varios logos a la vez — se van subiendo de uno en uno, pidiendo un nombre para cada uno.</div>
+      <label class="img-btn" for="logo-file" style="display:inline-block;margin-bottom:14px;">📤 Elegir uno o varios logos</label>
+      <input type="file" accept="image/*" id="logo-file" multiple>
+      <div id="logo-cola-status" class="field-hint" style="margin-bottom:6px;display:none;"></div>
+      <div class="field">
+        <label>Nombre</label>
+        <input type="text" id="logo-nombre" placeholder="Ej: Logo Bendito Lab, Logo Dilo Bonito…">
+      </div>
+      <img id="logo-preview" class="rs-gen-preview" style="max-height:120px;object-fit:contain;background:#F4F1E6;">
+      <button class="save-btn" id="logo-subir-btn" style="width:100%;margin-top:10px;">Guardar logo</button>
+      <div class="rs-gen-status" id="logo-status"></div>
+    </div>
+    <div class="card" style="max-width:480px;">
+      <div class="card-title">Guardados</div>
+      <div id="logos-grid" class="rs-gallery-grid"></div>
+    </div>
+  </div>
+
+  <div class="rs-panel" data-rs-panel="carpetas">
+    <div class="card" style="max-width:480px;">
+      <div class="card-title">📁 Nueva carpeta</div>
+      <div class="field">
+        <label>Nombre</label>
+        <input type="text" id="carpeta-nombre" placeholder="Ej: Boda García, Campaña Navidad…">
+      </div>
+      <button class="save-btn" id="carpeta-crear-btn" style="width:100%;margin-top:6px;">Crear carpeta</button>
+      <div class="rs-gen-status" id="carpeta-status"></div>
+    </div>
+    <div class="card" style="max-width:900px;">
+      <div class="card-title" style="justify-content:space-between;">
+        <span>Carpetas</span>
+        <button class="img-btn" id="carpetas-editar-btn" style="margin:0;">✎ Editar</button>
+      </div>
+      <div id="carpetas-lista" class="carpetas-botones"></div>
+    </div>
+  </div>
+
+  <div class="rs-panel" data-rs-panel="ayuda">
+    <div class="card" style="max-width:680px;">
+      <div class="card-title">❓ Cómo funciona — de la imagen a la publicación</div>
+
+      <div style="font-size:13px;font-weight:600;line-height:1.7;">
+        <p><strong>1. Sube o crea una imagen de inspiración</strong><br>
+        En 🖼️ Inspiración puedes subir varias fotos de golpe (como un tablón tipo Pinterest), o ir directo a 🤖 Generador IA y subir una sola imagen ahí — esa segunda opción además analiza la foto automáticamente y sugiere un prompt.</p>
+
+        <p><strong>2. Genera o revisa el prompt</strong><br>
+        Al subir la imagen en el Generador IA se rellena solo el campo "Prompt" (descripción para el copywriter). Si la imagen viene de una subida en lote sin analizar, usa el botón "🔄 Sugerir prompt" para generarlo sin tener que resubir el archivo.</p>
+
+        <p><strong>3. Genera el copy</strong><br>
+        Elige la cuenta (Bendito Lab o Dilo Bonito) y el formato principal, y pulsa "Generar con IA". Se escribe el texto para Instagram, LinkedIn, WhatsApp y Stories siguiendo la dirección creativa de la marca.</p>
+
+        <p><strong>4. (Opcional) Integra un logo o cambia la imagen</strong><br>
+        Tienes dos caminos, según si la edición de imagen con IA (Gemini) está disponible o no:</p>
+        <ul style="margin:0 0 12px;padding-left:20px;">
+          <li><strong>🪄 Editar con IA</strong>: la IA integra el logo/texto directamente en la foto (necesita cuota de Gemini con facturación activa).</li>
+          <li><strong>📝 Solo generar prompt</strong>: escribe un prompt de texto (sin gastar cuota de imagen) para pegarlo en Midjourney, ChatGPT u otra IA fuera de aquí. Puedes "💾 Guardar" ese prompt para no perderlo. Cuando tengas el resultado, súbelo con "📤 Elegir imagen(es) final(es)" — puedes subir varias y elegir cuál usar.</li>
+        </ul>
+
+        <p><strong>5. Añade carpeta y fecha (opcional)</strong><br>
+        La carpeta/categoría agrupa posts por cliente o campaña (créalas en 📁 Carpetas). Si pones una fecha de publicación, se crea un evento en un calendario de Google separado ("Redes sociales · Bendito Lab"), sin mezclarse con el calendario principal de bendito-os.</p>
+
+        <p><strong>6. Guarda en el archivo</strong><br>
+        "✓ Guardar en el archivo" crea el post con todo lo anterior. A partir de ahí aparece en las pestañas Instagram / LinkedIn / WhatsApp, y en 📅 Calendario si le pusiste fecha. Al guardar se generan y suben solos dos PDF a Google Drive (ver más abajo) y uno de ellos se descarga automáticamente.</p>
+
+        <p><strong>7. Publica manualmente en cada red</strong><br>
+        Esta app no publica sola en Instagram/LinkedIn/WhatsApp — genera el contenido, pero la publicación real la haces tú desde cada red. En la tarjeta del post usa "Copiar copy" para llevarte el texto, y descarga o abre la imagen desde ahí.</p>
+
+        <p><strong>8. Marca como publicado</strong><br>
+        Una vez subido a la red social de verdad, pulsa "Marcar como publicado" en la tarjeta del post (o desde el calendario). Así 📅 Calendario deja de avisarte de que está pendiente.</p>
+
+        <p><strong>Ver todo lo guardado de un post</strong><br>
+        En el feed, pulsa la imagen de cualquier post ya guardado para abrir su ficha completa: copy de los 4 canales, el prompt de edición guardado, y todas las imágenes/variantes que tiene. Desde ahí también puedes editar la imagen con IA, descargar el PDF de nuevo, o eliminarlo.</p>
+
+        <p><strong>Variantes de imagen y carruseles</strong><br>
+        Cada post puede guardar varias imágenes (no solo la portada) — útil si vas a hacer un carrusel. Desde la tarjeta del post en el feed, el botón "🖼️ Variantes" te deja cambiar la portada al instante; desde ✎ "Editar imagen con IA" puedes añadir variantes nuevas (📤 "Añadir variante a este post") o elegir cuál usar como base para seguir trabajando. Ojo: las variantes son alternativas de las que se usa una como portada, no diapositivas automáticas de un carrusel — si haces un carrusel real, lo montas tú fuera con las imágenes que descargues.</p>
+
+        <p><strong>PDF automático + Google Drive</strong><br>
+        Al guardar un post se generan dos PDF y se suben solos a Drive (misma carpeta raíz que ya usa bendito-os en Configuración → Drive):</p>
+        <ul style="margin:0 0 12px;padding-left:20px;">
+          <li><strong>PDF final</strong> — todas las imágenes del post (portada + variantes/carrusel) y el copy de los 4 canales. Se descarga en el navegador y se sube a <em>Contenido/Redes sociales</em>.</li>
+          <li><strong>PDF de trabajo</strong> — lo mismo más el prompt del copywriter, el prompt de edición de imagen y el logo usado. Solo se sube a Drive, en <em>Contenido/Pendiente redes sociales</em> — para retomar la edición en otra IA sin tener que rebuscar cada pieza suelta.</li>
+        </ul>
+        <p>Además, cada logo que subes en 🖼️ Logos y cada imagen que guardas en Inspiración se copian también a Drive automáticamente, en <em>Contenido/Logos</em> y <em>Contenido/Inspiración</em> respectivamente — por si prefieres tenerlas ahí sueltas, sin abrir la app.</p>
+
+        <p><strong>Carpetas</strong><br>
+        Créalas en 📁 Carpetas. Aparecen como botones con el número de posts que tiene cada una — pulsa un botón para ir al feed filtrado por esa carpeta. Para eliminar una, pulsa "✎ Editar" arriba y aparecerá una cruz sobre cada botón.</p>
+
+        <p><strong>⚙️ Ajustes — dirección creativa</strong><br>
+        En la pestaña Ajustes puedes editar tú mismo las directrices que sigue la IA (voz de marca, reglas de fotografía, qué evitar...) para el prompt, el copy y la edición de imagen, sin tocar código. Botón para restaurar el valor por defecto si lo lías.</p>
+
+        <p><strong>🖼️ Logos y librería de fondo transparente</strong><br>
+        Sube tus logos en 🖼️ Logos — puedes elegir varios archivos a la vez y se van subiendo de uno en uno, pidiendo un nombre para cada uno; si alguno ya lo tenías guardado (mismo archivo) se avisa y se omite, sin duplicar. La IA les quita el fondo automáticamente si no lo tienen ya. En el Generador IA puedes elegir varios logos guardados a la vez (además de subir uno suelto) para integrarlos todos en la misma edición. Cada logo tiene un botón ⬇ para descargarlo con el fondo transparente y marcado a 300ppp, listo para imprenta.</p>
+
+        <p><strong>📌 Pinterest → Inspiración</strong><br>
+        En ⚙️ Ajustes puedes conectar un tablón de Pinterest. Una vez conectado y elegido el tablón, los pines nuevos que guardes ahí se traen solos a Inspiración una vez al día (también puedes pulsar "Sincronizar ahora" para forzarlo en el momento).</p>
+
+        <p><strong>Añadir inspiración por enlace</strong><br>
+        En 🖼️ Inspiración, pega el enlace directo a una imagen (por ejemplo de Pinterest: pulsa la imagen a tamaño completo → botón derecho → "Copiar dirección de la imagen") y pulsa "Añadir" — la descarga y guarda igual que si la hubieras subido a mano, sin necesidad de descargarla tú antes.</p>
+
+        <p><strong>Sin duplicados en Inspiración</strong><br>
+        Al subir una imagen (una a una, en bloque con "📤 Subir varias imágenes" o por enlace) se calcula un identificador único del archivo. Si ya la habías subido antes, no se vuelve a guardar — se reutiliza la que ya existía.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="rs-panel" data-rs-panel="ajustes">
+    <div class="card" style="max-width:720px;">
+      <div class="card-title">⚙️ Dirección creativa para la IA</div>
+      <div class="field-hint" style="margin-bottom:12px;">Esto es lo que la IA lee antes de sugerir un prompt, generar el copy o escribir el prompt de edición de imagen. Edítalo para cambiar las directrices sin tener que tocar código — se aplica a partir de la siguiente vez que generes algo.</div>
+      <div class="field">
+        <textarea id="ajustes-direccion-creativa" style="min-height:420px;font-family:monospace;font-size:12px;"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="save-btn" id="ajustes-guardar-btn" style="flex:1;">💾 Guardar</button>
+        <button class="save-btn" id="ajustes-restaurar-btn" style="flex:1;background:#fff;">↺ Restaurar valor por defecto</button>
+      </div>
+      <div class="rs-gen-status" id="ajustes-status"></div>
+    </div>
+
+    <div class="card" style="max-width:720px;margin-top:16px;">
+      <div class="card-title">📌 Pinterest → Inspiración</div>
+      <div class="field-hint" style="margin-bottom:12px;">Conecta un tablón de Pinterest y sus pines se traen solos a Inspiración una vez al día. También puedes forzar una sincronización manual aquí.</div>
+      <div id="pinterest-estado" style="margin-bottom:12px;font-size:14px;">Comprobando conexión…</div>
+      <div id="pinterest-conectar-bloque" style="display:none;">
+        <a class="save-btn" id="pinterest-conectar-btn" style="display:inline-block;text-decoration:none;text-align:center;" href="#">🔗 Conectar Pinterest</a>
+      </div>
+      <div class="field-hint" style="margin-top:4px;">¿La app está en "acceso trial pendiente" y no ves la clave secreta, o el token ha caducado? Genera uno nuevo con el botón "Generar token" de developers.pinterest.com (permisos <code>pins:read</code> y <code>boards:read</code>) y pégalo aquí — sustituye al anterior.</div>
+      <div class="field" style="margin-top:8px;">
+        <label>Token de acceso (manual)</label>
+        <input type="text" id="pinterest-token-manual" placeholder="pina_...">
+      </div>
+      <button class="save-btn" id="pinterest-guardar-token-btn" style="width:100%;">💾 Guardar token</button>
+      <div id="pinterest-conectado-bloque" style="display:none;margin-top:16px;border-top:2px dashed var(--ink);padding-top:16px;">
+        <div class="field">
+          <label>Tablón a sincronizar</label>
+          <select id="pinterest-tablero-select"></select>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="save-btn" id="pinterest-guardar-tablero-btn" style="flex:1;">💾 Guardar tablón</button>
+          <button class="save-btn" id="pinterest-sincronizar-btn" style="flex:1;background:#fff;">🔄 Sincronizar ahora</button>
+        </div>
+      </div>
+      <div class="rs-gen-status" id="pinterest-status"></div>
+    </div>
+  </div>
+
+  <div class="rs-panel" data-rs-panel="ai">
+    <div class="card" style="max-width:480px;">
+      <div class="card-title">🤖 Generador con IA</div>
+
+      <div id="rs-gen-campana" style="display:none;background:var(--yellow);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:12px 14px;margin-bottom:16px;font-size:13px;"></div>
+      <div class="rs-wizard-dots" id="rs-wizard-dots">
+        <div class="rs-wd-item" data-wd="1"><span class="rs-wd-dot">1</span><span>Imagen</span></div>
+        <div class="rs-wd-item" data-wd="2"><span class="rs-wd-dot">2</span><span>Copy</span></div>
+        <div class="rs-wd-item" data-wd="3"><span class="rs-wd-dot">3</span><span>Imagen final</span></div>
+        <div class="rs-wd-item" data-wd="4"><span class="rs-wd-dot">4</span><span>Guardar</span></div>
+      </div>
+
+      <!-- PASO 1: imagen e inspiración -->
+      <div id="rs-gen-step1">
+        <div class="field">
+          <label>Cuenta</label>
+          <select id="rs-gen-cuenta">
+            <option value="bendito_lab">Bendito Lab (B2B)</option>
+            <option value="dilobonito">Dilo Bonito (B2C)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Imagen de inspiración</label>
+        </div>
+        <label class="img-btn" for="rs-gen-file" style="display:inline-block;margin-bottom:14px;">📤 Elegir imagen</label>
+        <input type="file" accept="image/*" id="rs-gen-file">
+        <img id="rs-gen-preview" class="rs-gen-preview">
+
+        <div id="rs-post-variantes-box" style="display:none;margin-bottom:14px;">
+          <label style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--ink);display:block;margin-bottom:6px;">Variantes de este post</label>
+          <div id="rs-post-variantes-grid" class="rs-gallery-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:8px;"></div>
+          <label class="img-btn" for="rs-post-variante-file" style="display:inline-block;">📤 Añadir variante a este post</label>
+          <input type="file" accept="image/*" id="rs-post-variante-file">
+          <div class="field-hint">Toca una miniatura para usarla como base aquí (para generar prompt, editar con IA o el logo de ese momento) sin perder las demás.</div>
+        </div>
+
+        <div id="rs-gen-ficha" style="display:none;font-size:12px;color:#555;background:#F4F1E6;border-radius:6px;padding:10px 12px;margin-bottom:12px;line-height:1.6;"></div>
+
+        <div class="field">
+          <label>Prompt</label>
+          <textarea id="rs-gen-prompt" placeholder="Se genera solo al subir la imagen. Puedes editarlo."></textarea>
+          <button type="button" class="rs-copy-btn" id="rs-gen-reanalizar-btn" style="align-self:flex-start;margin-top:4px;">🔄 Sugerir prompt</button>
+        </div>
+
+        <div class="field">
+          <label>Formato principal</label>
+          <select id="rs-gen-formato">
+            <option value="instagram">Post Instagram</option>
+            <option value="linkedin">Post LinkedIn</option>
+            <option value="stories">Stories</option>
+            <option value="whatsapp">Canal de WhatsApp</option>
+          </select>
+        </div>
+
+        <button class="save-btn" id="rs-gen-btn" data-action="rs-generate" style="width:100%;">Generar con IA</button>
+        <button class="save-btn" id="rs-gen-skip-btn" style="width:100%;margin-top:8px;background:#fff;">✍️ Continuar sin IA (escribir copys a mano)</button>
+        <div class="field-hint" style="margin-top:4px;text-align:center;">Úsalo si el generador de IA falla — te deja escribir los copys y guardar la imagen final igualmente.</div>
+        <div class="rs-gen-status" id="rs-gen-status"></div>
+      </div>
+
+      <div id="rs-gen-result" style="display:none;margin-top:6px;">
+
+        <!-- PASO 2: copy -->
+        <div id="rs-gen-sub2">
+          <div id="rs-gen-blocks"></div>
+          <div class="rs-wizard-nav">
+            <button type="button" class="img-btn" id="rs-wiz-back-1">← Atrás</button>
+            <button type="button" class="save-btn" id="rs-wiz-next-2">Imagen final →</button>
+          </div>
+        </div>
+
+        <!-- PASO 3: imagen final (opcional) -->
+        <div id="rs-gen-sub3" style="display:none;">
+          <div class="field" style="margin-top:6px;">
+            <label>Editar imagen con IA (opcional)</label>
+            <textarea id="rs-gen-ia-instruccion" placeholder="Ej: Añade el texto 'Feliz cumpleaños' sobre la taza, integrado con la curvatura y la luz."></textarea>
+            <div class="field-hint">La IA integra el texto/logo/dibujo directamente en la foto (perspectiva, sombras, material) — no lo pega como una pegatina.</div>
+          </div>
+
+          <div class="field">
+            <label>Logos guardados (opcional)</label>
+            <select id="rs-gen-logo-select" multiple size="4"></select>
+            <div class="field-hint">Puedes elegir varios logos a la vez de tu librería (pestaña 🖼️ Logos) — Ctrl/Cmd+clic (o mantén pulsado en móvil) para seleccionar más de uno.</div>
+          </div>
+
+          <div class="field">
+            <label>O imagen de referencia suelta (opcional)</label>
+          </div>
+          <label class="img-btn" for="rs-gen-art-file" style="display:inline-block;">📤 Elegir imagen de referencia</label>
+          <input type="file" accept="image/*" id="rs-gen-art-file">
+          <div class="field-hint" style="margin-top:6px;">Solo hace falta una de las dos opciones — si el texto/logo ya está escrito en la instrucción de arriba, tampoco hace falta ninguna.</div>
+          <img id="rs-gen-art-preview" class="rs-gen-preview" style="max-height:100px;object-fit:contain;background:#F4F1E6;margin-top:10px;">
+
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button class="save-btn" id="rs-gen-ia-btn" data-action="rs-edit-ia" style="flex:1;">🪄 Editar con IA</button>
+            <button class="save-btn" id="rs-gen-prompt-ext-btn" style="flex:1;background:#fff;">📝 Solo generar prompt</button>
+          </div>
+          <div class="field-hint" style="margin-top:4px;">"Solo generar prompt" no gasta cuota de edición de imagen — te da el texto para pegarlo en Midjourney, ChatGPT u otra IA, y luego subes aquí el resultado.</div>
+          <div class="rs-gen-status" id="rs-gen-ia-status"></div>
+          <img id="rs-gen-ia-preview" class="rs-gen-preview" style="margin-top:10px;">
+
+          <div id="rs-gen-prompt-ext-box" style="display:none;margin-top:10px;background:var(--paper);border:2px solid var(--ink);padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:11px;text-transform:uppercase;">Prompt para pegar en otra IA</strong>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="rs-copy-btn" id="rs-gen-prompt-ext-guardar-btn">💾 Guardar</button>
+                <button type="button" class="rs-copy-btn" id="rs-gen-prompt-ext-copy-btn">Copiar</button>
+              </div>
+            </div>
+            <p id="rs-gen-prompt-ext-texto" style="font-size:13px;font-weight:600;white-space:pre-line;margin:0;"></p>
+          </div>
+
+          <div class="field" style="margin-top:14px;">
+            <label>Subir resultado(s) creado(s) en otra IA (opcional)</label>
+          </div>
+          <label class="img-btn" for="rs-gen-resultado-externo-file" style="display:inline-block;">📤 Elegir imagen(es) final(es)</label>
+          <input type="file" accept="image/*" id="rs-gen-resultado-externo-file" multiple>
+          <div class="field-hint" style="margin-top:6px;">Puedes subir varias a la vez y elegir después cuál usar. Se guardará la que esté marcada al pulsar "Guardar en el archivo".</div>
+          <div id="rs-gen-resultados-externos-grid" class="rs-gallery-grid" style="margin-top:8px;"></div>
+
+          <div class="rs-wizard-nav">
+            <button type="button" class="img-btn" id="rs-wiz-back-2">← Atrás</button>
+            <button type="button" class="save-btn" id="rs-wiz-next-3">Guardar →</button>
+          </div>
+        </div>
+
+        <!-- PASO 4: detalles y guardar -->
+        <div id="rs-gen-sub4" style="display:none;">
+          <div class="field">
+            <label>Carpeta / categoría (opcional)</label>
+            <select id="rs-gen-carpeta"><option value="">— Ninguna —</option></select>
+            <div class="field-hint">Para agrupar por cliente, proyecto o campaña. Se crean en la pestaña 📁 Carpetas. Podrás filtrar por ella en el archivo y en el calendario.</div>
+          </div>
+
+          <div class="field">
+            <label>Fecha de publicación (opcional)</label>
+            <input type="date" id="rs-gen-fecha">
+            <div class="field-hint">Si la indicas, se crea un evento en el Google Calendar de Bendito Lab (el mismo que usa bendito-os).</div>
+          </div>
+
+          <button class="save-btn" data-action="rs-save-post" style="width:100%;margin-top:6px;">✓ Guardar en el archivo</button>
+          <div class="field-hint" style="margin-top:6px;text-align:center;">Se guarda la imagen editada con IA o el resultado subido manualmente si has usado alguno de los dos; si no, se publica la imagen de inspiración tal cual.</div>
+
+          <div class="rs-wizard-nav">
+            <button type="button" class="img-btn" id="rs-wiz-back-3">← Atrás</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.js"></script>
+<script src="/js/contenido/menu.js"></script>
+<script src="/js/contenido/api.js"></script>
+<script src="/js/contenido/generador.js"></script>
+<script src="/js/contenido/pagina.js"></script>
+</body>
+</html>

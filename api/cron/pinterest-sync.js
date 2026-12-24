@@ -4,14 +4,11 @@
 // añade automáticamente a las llamadas de cron: Authorization: Bearer
 // <CRON_SECRET>) para que nadie más pueda dispararlo desde fuera.
 const { sincronizarPinesNuevos } = require('../../lib/pinterest');
+const { cronAutorizado } = require('../../lib/cron-secret');
 
 module.exports = async function handler(req, res) {
-  const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret) {
-    const header = req.headers.authorization || '';
-    if (header !== 'Bearer ' + cronSecret) {
-      return res.status(401).json({ error: 'No autorizado' });
-    }
+  if (!cronAutorizado(req)) {
+    return res.status(401).json({ error: 'No autorizado' });
   }
 
   try {

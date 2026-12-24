@@ -1,4 +1,8 @@
-node_modules/
+*.json
+!vercel.json
+!package.json
+!package-lock.json
 .vercel
+node_modules/
 .env
 .env.local
